@@ -7,8 +7,14 @@ import sys
 from uuid import uuid4
 
 from colorama import Fore, Style, init
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 
-from app.tutor_service import chat_turn
+from app.tutor_service import (
+    chat_turn,
+    load_session_conversation,
+    message_content,
+    save_session_conversation,
+)
 
 
 def _init_styles() -> None:
@@ -19,6 +25,22 @@ def _init_styles() -> None:
     )
 
 
+def _print_transcript(
+    *,
+    user: str,
+    prof: str,
+    reset: str,
+    messages: list[BaseMessage],
+) -> None:
+    for m in messages:
+        if isinstance(m, HumanMessage):
+            text = message_content(m)
+            print(f"{user}Vous\n{text}{reset}\n")
+        elif isinstance(m, AIMessage):
+            text = message_content(m)
+            print(f"{prof}Professeur\n{text}{reset}\n")
+
+
 def run() -> None:
     _init_styles()
     user = Fore.LIGHTBLUE_EX
@@ -27,7 +49,8 @@ def run() -> None:
     reset = Style.RESET_ALL
     print(
         "Tuteur espagnol — mode terminal\n"
-        "Commandes : quit, exit, q · Ctrl+C ou Ctrl+D pour quitter.\n"
+        "Quitter : quit, exit, q · Ctrl+C ou Ctrl+D.\n"
+        "Fichiers : /save chemin.json · /load chemin.json\n"
     )
     while True:
         try:
@@ -39,8 +62,49 @@ def run() -> None:
             break
         if not line:
             continue
-        if line.lower() in ("quit", "exit", "q"):
+        low = line.lower()
+        if low in ("quit", "exit", "q"):
             break
+
+        if low.startswith("/save"):
+            rest = line[5:].strip().strip('"').strip("'")
+            if not rest:
+                print("Please provide a path to a path. Usage : /save path/to/file.json\n")
+                continue
+            try:
+                save_session_conversation(session_id, rest)
+            except OSError as e:
+                print(f"Erreur d’enregistrement : {e}\n")
+                continue
+            except Exception as e:
+                print(f"Erreur : {e}\n")
+                continue
+            print(f"Conversation enregistrée : {rest}\n")
+            continue
+
+        if low.startswith("/load"):
+            rest = line[5:].strip().strip('"').strip("'")
+            if not rest:
+                print("Usage : /load chemin/vers/fichier.json\n")
+                continue
+            try:
+                messages = load_session_conversation(session_id, rest)
+            except FileNotFoundError:
+                print(f"Fichier introuvable : {rest}\n")
+                continue
+            except ValueError as e:
+                print(f"Fichier invalide : {e}\n")
+                continue
+            except OSError as e:
+                print(f"Erreur de lecture : {e}\n")
+                continue
+            except Exception as e:
+                print(f"Erreur : {e}\n")
+                continue
+            print(f"Conversation chargée : {rest}\n")
+            _print_transcript(user=user, prof=prof, reset=reset, messages=messages)
+            continue
+
         try:
             reply = chat_turn(session_id, line)
         except ValueError as e:

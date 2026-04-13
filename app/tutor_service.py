@@ -1,6 +1,13 @@
 """Logique métier du tuteur (chat, indices, correction) sans couche HTTP."""
 
+from __future__ import annotations
+
+from pathlib import Path
+
+from langchain_core.messages import BaseMessage
+
 from app.chains import get_feedback_chain, get_hints_chain, get_teacher_chain
+from app.conversation_io import load_conversation, save_conversation
 from app.session_store import store
 
 
@@ -30,6 +37,18 @@ def chat_turn(session_id: str, message: str) -> str:
     reply = message_content(result)
     store.append_exchange(session_id, text, reply)
     return reply
+
+
+def save_session_conversation(session_id: str, path: str | Path) -> None:
+    """Écrit l’historique de la session dans un fichier JSON (BaseMessage sérialisés)."""
+    save_conversation(path, store.get_history(session_id))
+
+
+def load_session_conversation(session_id: str, path: str | Path) -> list[BaseMessage]:
+    """Lit le fichier, remplace l’historique de la session et renvoie les messages."""
+    messages = load_conversation(path)
+    store.set_history(session_id, messages)
+    return messages
 
 
 def run_hints(exercise_context: str, draft_spanish: str = "") -> str:

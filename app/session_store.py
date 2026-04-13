@@ -30,5 +30,9 @@ class SessionStore:
             msgs.append(HumanMessage(content=user_text))
             msgs.append(AIMessage(content=assistant_text))
 
+    def set_history(self, session_id: str, messages: list[BaseMessage]) -> None:
+        with self._lock:
+            self._sessions[session_id] = list(messages)
+
 
 store = SessionStore()
