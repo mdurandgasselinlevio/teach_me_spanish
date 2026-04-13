@@ -11,8 +11,10 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 
 from app.tutor_service import (
     chat_turn,
+    last_professor_message,
     load_session_conversation,
     message_content,
+    run_hints,
     save_session_conversation,
 )
 
@@ -45,12 +47,14 @@ def run() -> None:
     _init_styles()
     user = Fore.LIGHTBLUE_EX
     prof = Fore.GREEN
+    hints_style = Fore.RED
     session_id = str(uuid4())
     reset = Style.RESET_ALL
     print(
         "Tuteur espagnol — mode terminal\n"
         "Quitter : quit, exit, q · Ctrl+C ou Ctrl+D.\n"
         "Fichiers : /save chemin.json · /load chemin.json\n"
+        "Indices : /hints <consigne ou question> (ou /hint …) — sans texte, utilise le dernier message du professeur.\n"
     )
     while True:
         try:
@@ -66,10 +70,37 @@ def run() -> None:
         if low in ("quit", "exit", "q"):
             break
 
+        if low.startswith("/hints"):
+            question = line[6:].strip()
+        elif low.startswith("/hint"):
+            question = line[5:].strip()
+        else:
+            question = None
+
+        if question is not None:
+            ctx = question.strip() or (last_professor_message(session_id) or "")
+            if not ctx.strip():
+                print(
+                    "Usage : /hints <consigne ou question>\n"
+                    "Sans texte : il faut au moins un message du professeur dans le chat.\n"
+                )
+                continue
+            try:
+                hints_text = run_hints(ctx, "")
+            except ValueError as e:
+                print(f"Erreur : {e}\n")
+                continue
+            except Exception as e:
+                print(f"Erreur : {e}\n")
+                continue
+            print(f"{hints_style}Indices\n{hints_text}{reset}\n")
+       
+            continue
+
         if low.startswith("/save"):
             rest = line[5:].strip().strip('"').strip("'")
             if not rest:
-                print("Please provide a path to a path. Usage : /save path/to/file.json\n")
+                print("Indiquez un chemin. Usage : /save chemin/vers/fichier.json\n")
                 continue
             try:
                 save_session_conversation(session_id, rest)

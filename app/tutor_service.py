@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from langchain_core.messages import BaseMessage
+from langchain_core.messages import AIMessage, BaseMessage
 
 from app.chains import get_feedback_chain, get_hints_chain, get_teacher_chain
 from app.conversation_io import load_conversation, save_conversation
@@ -49,6 +49,14 @@ def load_session_conversation(session_id: str, path: str | Path) -> list[BaseMes
     messages = load_conversation(path)
     store.set_history(session_id, messages)
     return messages
+
+
+def last_professor_message(session_id: str) -> str | None:
+    """Dernier message « professeur » dans l’historique, ou None."""
+    for m in reversed(store.get_history(session_id)):
+        if isinstance(m, AIMessage):
+            return message_content(m)
+    return None
 
 
 def run_hints(exercise_context: str, draft_spanish: str = "") -> str:
