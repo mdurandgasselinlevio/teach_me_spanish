@@ -12,6 +12,7 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 from app.tutor_service import (
     chat_turn,
     last_professor_message,
+    lesson_display_after_failed_first_turn,
     load_session_conversation,
     message_content,
     run_hints,
@@ -50,7 +51,8 @@ def run() -> None:
     prof = Fore.GREEN
     hints_style = Fore.RED
     translate_style = Fore.YELLOW
-    
+    lesson_style = Fore.MAGENTA
+
     session_id = str(uuid4())
     reset = Style.RESET_ALL
     print(
@@ -162,11 +164,16 @@ def run() -> None:
             continue
 
         try:
-            reply = chat_turn(session_id, line)
+            reply, lesson_intro = chat_turn(session_id, line)
         except ValueError as e:
             print(f"Erreur : {e}\n")
             continue
         except Exception as e:
+            fallback = lesson_display_after_failed_first_turn(session_id)
+            if fallback:
+                print(f"{lesson_style}{fallback}{reset}\n")
             print(f"Erreur : {e}\n")
             continue
+        if lesson_intro:
+            print(f"{lesson_style}{lesson_intro}{reset}\n")
         print(f"{prof}Professeur> {reply}{reset}\n")

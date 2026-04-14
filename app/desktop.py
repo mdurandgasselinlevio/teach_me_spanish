@@ -9,7 +9,13 @@ import tkinter as tk
 from tkinter import scrolledtext, ttk
 from uuid import uuid4
 
-from app.tutor_service import chat_turn, run_feedback, run_hints
+from app.tutor_service import (
+    chat_turn,
+    lesson_display_after_failed_first_turn,
+    run_feedback,
+    run_hints,
+    run_translate,
+)
 
 def _ui_font(size: int, *, bold: bool = False) -> tuple[str, int, str] | tuple[str, int]:
     # Famille unique : évite les tuples multi-polices non supportés par Tk.
@@ -18,9 +24,10 @@ def _ui_font(size: int, *, bold: bool = False) -> tuple[str, int, str] | tuple[s
     return "DejaVu Sans", size
 
 
-# Conversation : utilisateur (bleu) · professeur (vert)
+# Conversation : utilisateur (bleu) · professeur (vert) · leçon (gris)
 _COLOR_USER_TEXT = "#1565C0"
 _COLOR_PROF_TEXT = "#2E7D32"
+_COLOR_LESSON_TEXT = "#4E342E"
 
 
 def _require_graphical_display() -> None:
@@ -66,7 +73,7 @@ def run() -> None:
     )
     ttk.Label(
         header,
-        text="Pour francophones · exercices, corrections et indices",
+        text="Pour francophones · exercices, corrections, indices et traduction mot à mot",
         font=_ui_font(10),
     ).pack(anchor=tk.W)
 
@@ -75,6 +82,31 @@ def run() -> None:
 
     chat_frame = ttk.Frame(paned, padding=6)
     paned.add(chat_frame, weight=1)
+
+    ttk.Label(
+        chat_frame,
+        text="Leçon du jour (lecture seule)",
+        font=_ui_font(11, bold=True),
+    ).pack(anchor=tk.W)
+    lesson_panel = scrolledtext.ScrolledText(
+        chat_frame,
+        height=8,
+        wrap=tk.WORD,
+        font=_ui_font(10),
+        foreground=_COLOR_LESSON_TEXT,
+        state=tk.DISABLED,
+    )
+    lesson_panel.pack(fill=tk.BOTH, expand=False, pady=(2, 8))
+
+    def set_lesson_panel(text: str) -> None:
+        lesson_panel.configure(state=tk.NORMAL)
+        lesson_panel.delete("1.0", tk.END)
+        lesson_panel.insert(tk.END, text)
+        lesson_panel.configure(state=tk.DISABLED)
+
+    set_lesson_panel(
+        "La leçon s’affichera ici après votre premier message au professeur."
+    )
 
     ttk.Label(
         chat_frame,
@@ -147,8 +179,10 @@ def run() -> None:
     btns = ttk.Frame(practice)
     btns.pack(fill=tk.X, pady=4)
     btn_hints = ttk.Button(btns, text="Indices")
+    btn_translate = ttk.Button(btns, text="Traduction mot à mot")
     btn_feedback = ttk.Button(btns, text="Vérifier ma réponse")
     btn_hints.pack(side=tk.LEFT, padx=(0, 8))
+    btn_translate.pack(side=tk.LEFT, padx=(0, 8))
     btn_feedback.pack(side=tk.LEFT)
 
     ttk.Label(practice, text="Indices / correction").pack(anchor=tk.W, pady=(8, 0))
@@ -160,7 +194,10 @@ def run() -> None:
         foreground=_COLOR_PROF_TEXT,
     )
     aux_output.pack(fill=tk.BOTH, expand=True, pady=(2, 0))
-    aux_output.insert(tk.END, "Les indices ou la correction apparaîtront ici.\n")
+    aux_output.insert(
+        tk.END,
+        "Les indices, la traduction mot à mot ou la correction apparaîtront ici.\n",
+    )
 
     footer = ttk.Frame(root, padding=(12, 4))
     footer.pack(fill=tk.X, side=tk.BOTTOM)
@@ -177,6 +214,7 @@ def run() -> None:
     def update_practice_buttons() -> None:
         st = tk.DISABLED if busy_practice["v"] else tk.NORMAL
         btn_hints.configure(state=st)
+        btn_translate.configure(state=st)
         btn_feedback.configure(state=st)
 
     def on_send() -> None:
@@ -192,9 +230,11 @@ def run() -> None:
 
         def work() -> None:
             try:
-                reply = chat_turn(session_id, message)
+                reply, lesson_intro = chat_turn(session_id, message)
 
                 def ok() -> None:
+                    if lesson_intro:
+                        set_lesson_panel(lesson_intro)
                     append_chat("assistant", reply)
                     exercise_context.delete("1.0", tk.END)
                     exercise_context.insert(tk.END, reply)
@@ -206,6 +246,9 @@ def run() -> None:
                 err_msg = str(e)
 
                 def err() -> None:
+                    fb = lesson_display_after_failed_first_turn(session_id)
+                    if fb:
+                        set_lesson_panel(fb)
                     append_chat("assistant", f"Erreur : {err_msg}")
                     busy_chat["v"] = False
                     update_send_state()
@@ -215,6 +258,9 @@ def run() -> None:
                 err_msg = str(e)
 
                 def err_u() -> None:
+                    fb = lesson_display_after_failed_first_turn(session_id)
+                    if fb:
+                        set_lesson_panel(fb)
                     append_chat("assistant", f"Erreur : {err_msg}")
                     busy_chat["v"] = False
                     update_send_state()
@@ -255,6 +301,45 @@ def run() -> None:
 
                 def err_u() -> None:
                     set_aux("Indices", err_msg)
+                    busy_practice["v"] = False
+                    update_practice_buttons()
+
+                root.after(0, err_u)
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def on_translate() -> None:
+        if busy_practice["v"]:
+            return
+        ctx = exercise_context.get("1.0", tk.END).strip()
+        phrase = student_answer.get("1.0", tk.END).strip()
+        busy_practice["v"] = True
+        update_practice_buttons()
+
+        def work() -> None:
+            try:
+                gloss = run_translate(ctx, phrase)
+
+                def ok() -> None:
+                    set_aux("Traduction mot à mot", gloss)
+                    busy_practice["v"] = False
+                    update_practice_buttons()
+
+                root.after(0, ok)
+            except ValueError as e:
+                err_msg = str(e)
+
+                def err() -> None:
+                    set_aux("Traduction mot à mot", err_msg)
+                    busy_practice["v"] = False
+                    update_practice_buttons()
+
+                root.after(0, err)
+            except Exception as e:
+                err_msg = str(e)
+
+                def err_u() -> None:
+                    set_aux("Traduction mot à mot", err_msg)
                     busy_practice["v"] = False
                     update_practice_buttons()
 
@@ -303,6 +388,7 @@ def run() -> None:
 
     btn_send.configure(command=on_send)
     btn_hints.configure(command=on_hints)
+    btn_translate.configure(command=on_translate)
     btn_feedback.configure(command=on_feedback)
 
     root.mainloop()

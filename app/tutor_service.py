@@ -18,6 +18,25 @@ from app.conversation_io import load_conversation, save_conversation
 from app.session_store import store
 
 
+def _format_lesson_display(lesson_key: str) -> str:
+    return f"Leçon du jour ({lesson_key})\n\n{LESSON_LIBRARY[lesson_key]}"
+
+
+def session_lesson_display_text(session_id: str) -> str | None:
+    """Texte du contenu de la leçon pour la session, ou None si pas encore choisie."""
+    key = store.get_session_lesson(session_id)
+    if key is None:
+        return None
+    return _format_lesson_display(key)
+
+
+def lesson_display_after_failed_first_turn(session_id: str) -> str | None:
+    """Si la leçon est choisie mais aucun échange n’a été enregistré (échec du premier appel LLM), texte à afficher."""
+    if store.get_history(session_id):
+        return None
+    return session_lesson_display_text(session_id)
+
+
 def message_content(msg) -> str:
     content = getattr(msg, "content", msg)
     if isinstance(content, str):
@@ -33,22 +52,24 @@ def message_content(msg) -> str:
     return str(content)
 
 
-def chat_turn(session_id: str, message: str) -> str:
+def chat_turn(session_id: str, message: str) -> tuple[str, str | None]:
+    """Répond au tour de chat. Au premier message de la session, renvoie aussi le texte de la leçon à afficher."""
     text = message.strip()
     if not text:
         raise ValueError("Message vide")
     store.ensure_session(session_id)
     lesson_key = store.get_session_lesson(session_id)
+    lesson_intro: str | None = None
     if lesson_key is None:
         lesson_key = random.choice(list(LESSON_LIBRARY.keys()))
-        print(f"Leçon aléatoire choisie: {LESSON_LIBRARY[lesson_key]}")
         store.set_session_lesson(session_id, lesson_key)
+        lesson_intro = _format_lesson_display(lesson_key)
     history = store.get_history(session_id)
     chain = get_teacher_chain([lesson_key])
     result = chain.invoke({"chat_history": history, "input": text})
     reply = message_content(result)
     store.append_exchange(session_id, text, reply)
-    return reply
+    return reply, lesson_intro
 
 
 def save_session_conversation(session_id: str, path: str | Path) -> None:
