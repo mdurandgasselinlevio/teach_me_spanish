@@ -1,3 +1,4 @@
 langchain-core>=0.3.0
 langchain-ollama>=0.2.0
 colorama>=0.4.6
+pytest>=8.0
