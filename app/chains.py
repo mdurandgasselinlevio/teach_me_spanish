@@ -26,6 +26,11 @@ HINTS_SYSTEM = """Tu aides un élève francophone avec des indices de vocabulair
 - Ne donne pas la phrase complète réponse-clef de l'exercice: seulement des pistes (mots-clés, structures, nature des mots).
 - Limite ta réponse à environ 120 mots."""
 
+TRANSLATE_SYSTEM = """Tu aides un élève francophone à comprendre une phrase ou un segment en espagnol.
+- Réponds en français.
+- traduit du français vers l'espagnol. ou de l'espagnol vers le français.
+- Reste très concis : pas d'exercice ni de correction de l'élève."""
+
 LESSON_LIBRARY: dict[str, str] = {
     "articles_definis_indefinis": arcticle_definis_indefinis,
     "verbe_present": verb_present_simple,
@@ -78,6 +83,17 @@ _hints_prompt = ChatPromptTemplate.from_messages(
     ]
 )
 
+_translate_prompt = ChatPromptTemplate.from_messages(
+    [
+        ("system", TRANSLATE_SYSTEM),
+        (
+            "human",
+            "Contexte (consigne ou message du professeur, peut être vide) :\n{exercise_context}\n\n"
+            "Phrase ou segment en espagnol à expliquer mot à mot :\n{spanish_phrase}",
+        ),
+    ]
+)
+
 
 def get_teacher_chain(lesson_keys: list[str] | None = None) -> Runnable:
     """Get the teacher chain. create a chain that you can .invoke()."""
@@ -90,3 +106,7 @@ def get_feedback_chain() -> Runnable:
 
 def get_hints_chain() -> Runnable:
     return _hints_prompt | get_chat_model()
+
+
+def get_translate_chain() -> Runnable:
+    return _translate_prompt | get_chat_model()

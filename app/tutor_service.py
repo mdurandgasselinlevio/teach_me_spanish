@@ -1,4 +1,4 @@
-"""Logique métier du tuteur (chat, indices, correction) sans couche HTTP."""
+"""Logique métier du tuteur (chat, indices, traduction, correction) sans couche HTTP."""
 
 from __future__ import annotations
 
@@ -7,7 +7,13 @@ from pathlib import Path
 
 from langchain_core.messages import AIMessage, BaseMessage
 
-from app.chains import LESSON_LIBRARY, get_feedback_chain, get_hints_chain, get_teacher_chain
+from app.chains import (
+    LESSON_LIBRARY,
+    get_feedback_chain,
+    get_hints_chain,
+    get_teacher_chain,
+    get_translate_chain,
+)
 from app.conversation_io import load_conversation, save_conversation
 from app.session_store import store
 
@@ -78,6 +84,24 @@ def run_hints(exercise_context: str, draft_spanish: str = "") -> str:
         {
             "exercise_context": ctx or "(aucune consigne)",
             "draft_spanish": draft,
+        }
+    )
+    return message_content(result)
+
+
+def run_translate(exercise_context: str, spanish_phrase: str) -> str:
+    phrase = spanish_phrase.strip()
+    if not phrase:
+        raise ValueError(
+            "Indiquez la phrase en espagnol à traduire mot à mot "
+            "(ou utilisez la commande sans texte après un message du professeur)."
+        )
+    ctx = exercise_context.strip() or "(aucun contexte)"
+    chain = get_translate_chain()
+    result = chain.invoke(
+        {
+            "exercise_context": ctx,
+            "spanish_phrase": phrase,
         }
     )
     return message_content(result)

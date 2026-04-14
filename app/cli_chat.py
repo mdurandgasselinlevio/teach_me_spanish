@@ -15,6 +15,7 @@ from app.tutor_service import (
     load_session_conversation,
     message_content,
     run_hints,
+    run_translate,
     save_session_conversation,
 )
 
@@ -48,6 +49,8 @@ def run() -> None:
     user = Fore.LIGHTBLUE_EX
     prof = Fore.GREEN
     hints_style = Fore.RED
+    translate_style = Fore.YELLOW
+    
     session_id = str(uuid4())
     reset = Style.RESET_ALL
     print(
@@ -55,6 +58,7 @@ def run() -> None:
         "Quitter : quit, exit, q · Ctrl+C ou Ctrl+D.\n"
         "Fichiers : /save chemin.json · /load chemin.json\n"
         "Indices : /hints <consigne ou question> (ou /hint …) — sans texte, utilise le dernier message du professeur.\n"
+        "Traduction mot à mot : /trad <phrase en espagnol> (obligatoire, uniquement ce texte est analysé).\n"
     )
     while True:
         try:
@@ -77,6 +81,11 @@ def run() -> None:
         else:
             question = None
 
+        if low == "/trad" or low.startswith("/trad "):
+            tr_phrase = line[len("/trad") :].strip()
+        else:
+            tr_phrase = None
+
         if question is not None:
             ctx = question.strip() or (last_professor_message(session_id) or "")
             if not ctx.strip():
@@ -94,7 +103,23 @@ def run() -> None:
                 print(f"Erreur : {e}\n")
                 continue
             print(f"{hints_style}Indices\n{hints_text}{reset}\n")
-       
+
+            continue
+
+        if tr_phrase is not None:
+            phrase = tr_phrase.strip()
+            if not phrase:
+                print("Usage : /trad <phrase en espagnol>\n")
+                continue
+            try:
+                gloss = run_translate("", phrase)
+            except ValueError as e:
+                print(f"Erreur : {e}\n")
+                continue
+            except Exception as e:
+                print(f"Erreur : {e}\n")
+                continue
+            print(f"{translate_style}Traduction mot à mot\n{gloss}{reset}\n")
             continue
 
         if low.startswith("/save"):
