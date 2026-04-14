@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import random
 from pathlib import Path
 
 from langchain_core.messages import AIMessage, BaseMessage
 
-from app.chains import get_feedback_chain, get_hints_chain, get_teacher_chain
+from app.chains import LESSON_LIBRARY, get_feedback_chain, get_hints_chain, get_teacher_chain
 from app.conversation_io import load_conversation, save_conversation
 from app.session_store import store
 
@@ -31,8 +32,13 @@ def chat_turn(session_id: str, message: str) -> str:
     if not text:
         raise ValueError("Message vide")
     store.ensure_session(session_id)
+    lesson_key = store.get_session_lesson(session_id)
+    if lesson_key is None:
+        lesson_key = random.choice(list(LESSON_LIBRARY.keys()))
+        print(f"Leçon aléatoire choisie: {LESSON_LIBRARY[lesson_key]}")
+        store.set_session_lesson(session_id, lesson_key)
     history = store.get_history(session_id)
-    chain = get_teacher_chain()
+    chain = get_teacher_chain([lesson_key])
     result = chain.invoke({"chat_history": history, "input": text})
     reply = message_content(result)
     store.append_exchange(session_id, text, reply)

@@ -2,12 +2,18 @@ from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_core.runnables import Runnable
 
 from app.llm import get_chat_model
+from app.lessons.articles import arcticle_definis_indefinis
+from app.lessons.verb import gustar_verb, verb_present_simple
 
-TEACHER_SYSTEM = """Tu es un professeur de espagnol pour des apprenants francophones.
-- Explique toujours en français les consignes, la grammaire et les notions.
-- Utilise l'espagnol pour les exemples, les exercices et ce que l'élève doit produire.
-- Propose des leçons courtes puis des exercices clairs; indique explicitement l'exercice avant d'attendre une réponse.
-- Reste encourageant et adapte la difficulté au fil des échanges."""
+
+TEACHER_SYSTEM_TEMPLATE = """Tu es un professeur d'espagnol pour des apprenants francophones. Ces élèves sont en début d'apprentissage de l'espagnol.
+Tu es très pédagogique et tu expliques les choses de manière claire et concise.
+La leçon du jour est : {lessons}
+Tes consignes sont :
+- Tu vas lancer une discution qui va faire pratiquer la leçon du jour. 
+- Tu peux proposer des textes à lire et à comprendre. Des texte à trous pour pratiquer la leçon.
+- Reste encourageant et adapte la difficulté au fil des échanges.
+"""
 
 FEEDBACK_SYSTEM = """Tu corriges le texte en espagnol produit par un élève francophone.
 - Réponds entièrement en français.
@@ -20,13 +26,35 @@ HINTS_SYSTEM = """Tu aides un élève francophone avec des indices de vocabulair
 - Ne donne pas la phrase complète réponse-clef de l'exercice: seulement des pistes (mots-clés, structures, nature des mots).
 - Limite ta réponse à environ 120 mots."""
 
-_teacher_prompt = ChatPromptTemplate.from_messages(
-    [
-        ("system", TEACHER_SYSTEM),
-        MessagesPlaceholder(variable_name="chat_history"),
-        ("human", "{input}"),
-    ]
-)
+LESSON_LIBRARY: dict[str, str] = {
+    "articles_definis_indefinis": arcticle_definis_indefinis,
+    "verbe_present": verb_present_simple,
+    "verbe_gustar": gustar_verb,
+}
+
+
+def _build_lessons_block(lesson_keys: list[str] | None = None) -> str:
+    keys = lesson_keys or list(LESSON_LIBRARY.keys())
+    unknown = [k for k in keys if k not in LESSON_LIBRARY]
+    if unknown:
+        raise ValueError(
+            f"Leçons inconnues: {', '.join(unknown)}. "
+            f"Leçons disponibles: {', '.join(LESSON_LIBRARY.keys())}"
+        )
+    return "\n\n".join(f"[{key}]\n{LESSON_LIBRARY[key]}" for key in keys)
+
+
+def _build_teacher_prompt(lesson_keys: list[str] | None = None) -> ChatPromptTemplate:
+    teacher_system = TEACHER_SYSTEM_TEMPLATE.format(
+        lessons=_build_lessons_block(lesson_keys)
+    )
+    return ChatPromptTemplate.from_messages(
+        [
+            ("system", teacher_system),
+            MessagesPlaceholder(variable_name="chat_history"),
+            ("human", "{input}"),
+        ]
+    )
 
 _feedback_prompt = ChatPromptTemplate.from_messages(
     [
@@ -51,9 +79,9 @@ _hints_prompt = ChatPromptTemplate.from_messages(
 )
 
 
-def get_teacher_chain() -> Runnable:
+def get_teacher_chain(lesson_keys: list[str] | None = None) -> Runnable:
     """Get the teacher chain. create a chain that you can .invoke()."""
-    return _teacher_prompt | get_chat_model()
+    return _build_teacher_prompt(lesson_keys) | get_chat_model()
 
 
 def get_feedback_chain() -> Runnable:
