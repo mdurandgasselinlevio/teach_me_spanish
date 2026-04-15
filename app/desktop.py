@@ -80,7 +80,7 @@ def run() -> None:
     paned.pack(fill=tk.BOTH, expand=True, padx=8, pady=(0, 8))
 
     chat_frame = ttk.Frame(paned, padding=6)
-    paned.add(chat_frame, weight=1)
+    paned.add(chat_frame, weight=2)
 
     ttk.Label(
         chat_frame,
@@ -165,7 +165,7 @@ def run() -> None:
 
     translate_phrase = scrolledtext.ScrolledText(
         translate_frame,
-        height=4,
+        height=3,
         wrap=tk.WORD,
         font=_ui_font(10),
         foreground=PLACEHOLDER_COLOR,
@@ -201,7 +201,7 @@ def run() -> None:
     ).pack(anchor=tk.W)
     translate_output = scrolledtext.ScrolledText(
         translate_frame,
-        height=7,
+        height=5,
         wrap=tk.WORD,
         font=_ui_font(10),
         foreground=_COLOR_TRANSLATE_TEXT,
