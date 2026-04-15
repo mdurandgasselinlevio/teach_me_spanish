@@ -3,6 +3,7 @@ from langchain_core.runnables import Runnable
 
 from app.llm import get_chat_model
 from app.lessons.articles import arcticle_definis_indefinis
+from app.lessons.numbers import numbers_basics
 from app.lessons.verb import gustar_verb, verb_present_simple
 
 
@@ -33,6 +34,7 @@ TRANSLATE_SYSTEM = """Tu aides un élève francophone à comprendre une phrase o
 
 LESSON_LIBRARY: dict[str, str] = {
     "articles_definis_indefinis": arcticle_definis_indefinis,
+    "nombres_basiques": numbers_basics,
     "verbe_present": verb_present_simple,
     "verbe_gustar": gustar_verb,
 }
