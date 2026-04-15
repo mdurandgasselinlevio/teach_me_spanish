@@ -12,6 +12,7 @@ from uuid import uuid4
 from app.tutor_service import (
     chat_turn,
     lesson_display_after_failed_first_turn,
+    run_session_log_turn,
     run_translate,
 )
 
@@ -27,6 +28,10 @@ _COLOR_USER_TEXT = "#1565C0"
 _COLOR_PROF_TEXT = "#2E7D32"
 _COLOR_LESSON_TEXT = "#4E342E"
 _COLOR_TRANSLATE_TEXT = "#00695C"
+_COLOR_JOURNAL_NOTION = "#1565C0"
+_COLOR_JOURNAL_ERROR = "#C62828"
+_COLOR_JOURNAL_HEAD = "#424242"
+_COLOR_JOURNAL_SEP = "#BDBDBD"
 
 
 def _require_graphical_display() -> None:
@@ -59,7 +64,7 @@ def run() -> None:
         raise SystemExit(1) from e
     root.title("Tuteur espagnol")
     root.minsize(720, 700)
-    root.geometry("900x750")
+    root.geometry("1000x780")
 
     session_id = str(uuid4())
     busy_chat = {"v": False}
@@ -79,7 +84,7 @@ def run() -> None:
     main = ttk.Frame(root, padding=(8, 0, 8, 8))
     main.pack(fill=tk.BOTH, expand=True)
     main.grid_columnconfigure(0, weight=2)
-    main.grid_columnconfigure(1, weight=1)
+    main.grid_columnconfigure(1, weight=2)
     # Keep more vertical space for chat so the send controls stay visible.
     main.grid_rowconfigure(0, weight=3, minsize=360)
     main.grid_rowconfigure(1, weight=2, minsize=220)
@@ -199,8 +204,19 @@ def run() -> None:
         "Collez ou saisissez une phrase en espagnol, puis cliquez sur « Traduire »."
     )
 
-    lesson_frame = ttk.Frame(main, padding=6)
-    lesson_frame.grid(row=0, column=1, rowspan=2, sticky="nsew")
+    right_col = ttk.Frame(main)
+    right_col.grid(row=0, column=1, rowspan=2, sticky="nsew")
+    right_col.grid_rowconfigure(0, weight=1)
+    right_col.grid_columnconfigure(0, weight=1)
+
+    side_pane = ttk.PanedWindow(right_col, orient=tk.VERTICAL)
+    side_pane.grid(row=0, column=0, sticky="nsew")
+
+    lesson_frame = ttk.Frame(side_pane, padding=6)
+    journal_frame = ttk.Frame(side_pane, padding=6)
+    side_pane.add(lesson_frame, weight=2)
+    side_pane.add(journal_frame, weight=1)
+
     ttk.Label(
         lesson_frame,
         text="Leçon du jour (récapitulatif)",
@@ -208,7 +224,7 @@ def run() -> None:
     ).pack(anchor=tk.W)
     lesson_panel = scrolledtext.ScrolledText(
         lesson_frame,
-        height=24,
+        height=18,
         wrap=tk.WORD,
         font=_ui_font(10),
         foreground=_COLOR_LESSON_TEXT,
@@ -216,15 +232,80 @@ def run() -> None:
     )
     lesson_panel.pack(fill=tk.BOTH, expand=True, pady=(4, 0))
 
+    ttk.Label(
+        journal_frame,
+        text="Journal — notions et erreurs",
+        font=_ui_font(11, bold=True),
+    ).pack(anchor=tk.W)
+    journal_log = scrolledtext.ScrolledText(
+        journal_frame,
+        height=12,
+        wrap=tk.WORD,
+        font=_ui_font(10),
+        state=tk.DISABLED,
+    )
+    journal_log.pack(fill=tk.BOTH, expand=True, pady=(4, 0))
+    journal_log.tag_configure("head", font=_ui_font(10, bold=True), foreground=_COLOR_JOURNAL_HEAD)
+    journal_log.tag_configure("notion", foreground=_COLOR_JOURNAL_NOTION)
+    journal_log.tag_configure("error", foreground=_COLOR_JOURNAL_ERROR)
+    journal_log.tag_configure("sep", foreground=_COLOR_JOURNAL_SEP)
+    journal_log.tag_configure("body", foreground="#37474F")
+    journal_log.tag_configure("placeholder", foreground="#9E9E9E")
+
+    journal_has_content = {"v": False}
+
     def set_lesson_panel(text: str) -> None:
         lesson_panel.configure(state=tk.NORMAL)
         lesson_panel.delete("1.0", tk.END)
         lesson_panel.insert(tk.END, text)
         lesson_panel.configure(state=tk.DISABLED)
 
+    def _append_journal_block(block: str) -> None:
+        journal_log.configure(state=tk.NORMAL)
+        if not journal_has_content["v"]:
+            journal_log.delete("1.0", tk.END)
+            journal_has_content["v"] = True
+        else:
+            journal_log.insert(tk.END, "\n")
+
+        journal_log.insert(tk.END, "── ── ──\n", "sep")
+        section: str | None = None
+        for line in block.splitlines():
+            raw = line.rstrip()
+            if not raw.strip():
+                continue
+            u = raw.strip().upper()
+            if u.startswith("NOTIONS"):
+                section = "n"
+                journal_log.insert(tk.END, raw + "\n", "head")
+            elif u.startswith("ERREURS"):
+                section = "e"
+                journal_log.insert(tk.END, raw + "\n", "head")
+            elif raw.strip().startswith("-"):
+                tag = (
+                    "notion"
+                    if section == "n"
+                    else "error"
+                    if section == "e"
+                    else "body"
+                )
+                journal_log.insert(tk.END, raw + "\n", tag)
+            else:
+                journal_log.insert(tk.END, raw + "\n", "body")
+        journal_log.see(tk.END)
+        journal_log.configure(state=tk.DISABLED)
+
     set_lesson_panel(
         "Le récapitulatif de la leçon s’affichera ici après votre premier message au professeur."
     )
+    journal_log.configure(state=tk.NORMAL)
+    journal_log.insert(
+        tk.END,
+        "Les notions importantes et les erreurs repérées à chaque échange "
+        "s’ajoutent ici automatiquement.\n",
+        "placeholder",
+    )
+    journal_log.configure(state=tk.DISABLED)
 
     footer = ttk.Frame(root, padding=(12, 4))
     footer.pack(fill=tk.X, side=tk.BOTTOM)
@@ -261,7 +342,20 @@ def run() -> None:
                     busy_chat["v"] = False
                     update_send_state()
 
+                def log_work() -> None:
+                    try:
+                        block = run_session_log_turn(message, reply)
+                        if block:
+
+                            def append_ui() -> None:
+                                _append_journal_block(block)
+
+                            root.after(0, append_ui)
+                    except Exception:
+                        pass
+
                 root.after(0, ok)
+                threading.Thread(target=log_work, daemon=True).start()
             except ValueError as e:
                 err_msg = str(e)
 

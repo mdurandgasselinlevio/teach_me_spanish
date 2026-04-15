@@ -32,6 +32,24 @@ TRANSLATE_SYSTEM = """Tu aides un élève francophone à comprendre une phrase o
 - traduit du français vers l'espagnol. ou de l'espagnol vers le français.
 - Reste très concis : pas d'exercice ni de correction de l'élève."""
 
+SESSION_LOG_SYSTEM = """Tu remplis un carnet de révision pour un élève francophone qui apprend l'espagnol.
+Tu lis le dernier échange : message de l'élève, puis réponse du professeur.
+
+Extrais UNIQUEMENT pour cet échange :
+- NOTIONS : règles grammaticales, structures ou vocabulaire importants que le professeur a expliqués, rappelés ou illustrés (formulations courtes, en français).
+- ERREURS : erreurs réelles dans le message de l'élève (en français ; indique la correction en espagnol si utile).
+
+Règles :
+- Ne répète pas l’intégralité des messages ; bullets courtes.
+- Si aucune notion nouvelle ni aucune erreur à retenir pour cet échange, réponds exactement sur une seule ligne : AUCUN
+- Sinon réponds STRICTEMENT au format suivant (sans autre texte avant ou après) :
+
+NOTIONS:
+- (puce ou « Aucune »)
+ERREURS:
+- (puce ou « Aucune »)
+"""
+
 LESSON_LIBRARY: dict[str, str] = {
     "articles_definis_indefinis": arcticle_definis_indefinis,
     "nombres_basiques": numbers_basics,
@@ -96,6 +114,17 @@ _translate_prompt = ChatPromptTemplate.from_messages(
     ]
 )
 
+_session_log_prompt = ChatPromptTemplate.from_messages(
+    [
+        ("system", SESSION_LOG_SYSTEM),
+        (
+            "human",
+            "Message de l'élève :\n{user_message}\n\n"
+            "Réponse du professeur :\n{professor_message}",
+        ),
+    ]
+)
+
 
 def get_teacher_chain(lesson_keys: list[str] | None = None) -> Runnable:
     """Get the teacher chain. create a chain that you can .invoke()."""
@@ -112,3 +141,7 @@ def get_hints_chain() -> Runnable:
 
 def get_translate_chain() -> Runnable:
     return _translate_prompt | get_chat_model()
+
+
+def get_session_log_chain() -> Runnable:
+    return _session_log_prompt | get_chat_model()

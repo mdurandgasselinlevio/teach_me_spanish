@@ -11,6 +11,7 @@ from app.chains import (
     LESSON_LIBRARY,
     get_feedback_chain,
     get_hints_chain,
+    get_session_log_chain,
     get_teacher_chain,
     get_translate_chain,
 )
@@ -145,3 +146,22 @@ def run_feedback(exercise_context: str, student_spanish: str) -> str:
         }
     )
     return message_content(result)
+
+
+def run_session_log_turn(user_message: str, professor_message: str) -> str | None:
+    """Extrait notions et erreurs pour un tour de conversation ; None si rien à noter."""
+    u = user_message.strip()
+    p = professor_message.strip()
+    if not u or not p:
+        return None
+    chain = get_session_log_chain()
+    result = chain.invoke(
+        {"user_message": u, "professor_message": p},
+    )
+    text = message_content(result).strip()
+    if not text:
+        return None
+    first_line = text.splitlines()[0].strip().upper()
+    if first_line == "AUCUN" or text.upper().startswith("AUCUN"):
+        return None
+    return text
