@@ -9,7 +9,11 @@ import tkinter as tk
 from tkinter import scrolledtext, ttk
 from uuid import uuid4
 
-from app.tutor_service import chat_turn, lesson_display_after_failed_first_turn
+from app.tutor_service import (
+    chat_turn,
+    lesson_display_after_failed_first_turn,
+    run_translate,
+)
 
 def _ui_font(size: int, *, bold: bool = False) -> tuple[str, int, str] | tuple[str, int]:
     # Famille unique : évite les tuples multi-polices non supportés par Tk.
@@ -22,6 +26,7 @@ def _ui_font(size: int, *, bold: bool = False) -> tuple[str, int, str] | tuple[s
 _COLOR_USER_TEXT = "#1565C0"
 _COLOR_PROF_TEXT = "#2E7D32"
 _COLOR_LESSON_TEXT = "#4E342E"
+_COLOR_TRANSLATE_TEXT = "#00695C"
 
 
 def _require_graphical_display() -> None:
@@ -53,11 +58,12 @@ def run() -> None:
         )
         raise SystemExit(1) from e
     root.title("Tuteur espagnol")
-    root.minsize(720, 560)
-    root.geometry("900x640")
+    root.minsize(720, 700)
+    root.geometry("900x700")
 
     session_id = str(uuid4())
     busy_chat = {"v": False}
+    busy_translate = {"v": False}
 
     header = ttk.Frame(root, padding=(12, 10))
     header.pack(fill=tk.X)
@@ -66,12 +72,15 @@ def run() -> None:
     )
     ttk.Label(
         header,
-        text="Pour francophones · conversation avec le professeur",
+        text="Pour francophones · conversation et traduction mot à mot",
         font=_ui_font(10),
     ).pack(anchor=tk.W)
 
-    chat_frame = ttk.Frame(root, padding=6)
-    chat_frame.pack(fill=tk.BOTH, expand=True, padx=8, pady=(0, 8))
+    paned = ttk.PanedWindow(root, orient=tk.HORIZONTAL)
+    paned.pack(fill=tk.BOTH, expand=True, padx=8, pady=(0, 8))
+
+    chat_frame = ttk.Frame(paned, padding=6)
+    paned.add(chat_frame, weight=1)
 
     ttk.Label(
         chat_frame,
@@ -137,6 +146,79 @@ def run() -> None:
     btn_send = ttk.Button(input_frame, text="Envoyer")
     btn_send.pack(anchor=tk.E, pady=(0, 4))
 
+    translate_frame = ttk.Frame(paned, padding=6)
+    paned.add(translate_frame, weight=1)
+
+    ttk.Label(
+        translate_frame,
+        text="Traduction mot à mot",
+        font=_ui_font(11, bold=True),
+    ).pack(anchor=tk.W)
+    ttk.Label(
+        translate_frame,
+        font=_ui_font(10),
+    ).pack(anchor=tk.W, pady=(8, 0))
+
+    # Placeholder text and color
+    TRANSLATE_PLACEHOLDER = "Entrez le mot ou expression à traduire en français ou espagnol"
+    PLACEHOLDER_COLOR = "#BDBDBD"  # light gray
+
+    translate_phrase = scrolledtext.ScrolledText(
+        translate_frame,
+        height=4,
+        wrap=tk.WORD,
+        font=_ui_font(10),
+        foreground=PLACEHOLDER_COLOR,
+    )
+    translate_phrase.pack(fill=tk.BOTH, expand=False, pady=(2, 6))
+
+    # Insert placeholder at start
+    translate_phrase.insert("1.0", TRANSLATE_PLACEHOLDER)
+    translate_phrase['fg'] = PLACEHOLDER_COLOR
+    translate_phrase.placeholder = True
+
+    def on_translate_phrase_focus_in(event):
+        if getattr(translate_phrase, "placeholder", False):
+            translate_phrase.delete("1.0", tk.END)
+            translate_phrase['fg'] = _COLOR_USER_TEXT
+            translate_phrase.placeholder = False
+
+    def on_translate_phrase_focus_out(event):
+        if not translate_phrase.get("1.0", tk.END).strip():
+            translate_phrase.insert("1.0", TRANSLATE_PLACEHOLDER)
+            translate_phrase['fg'] = PLACEHOLDER_COLOR
+            translate_phrase.placeholder = True
+
+    translate_phrase.bind("<FocusIn>", on_translate_phrase_focus_in)
+    translate_phrase.bind("<FocusOut>", on_translate_phrase_focus_out)
+
+    btn_translate = ttk.Button(translate_frame, text="Traduire")
+    btn_translate.pack(anchor=tk.E, pady=(0, 8))
+    ttk.Label(
+        translate_frame,
+        text="Traduction",
+        font=_ui_font(10),
+    ).pack(anchor=tk.W)
+    translate_output = scrolledtext.ScrolledText(
+        translate_frame,
+        height=7,
+        wrap=tk.WORD,
+        font=_ui_font(10),
+        foreground=_COLOR_TRANSLATE_TEXT,
+        state=tk.DISABLED,
+    )
+    translate_output.pack(fill=tk.BOTH, expand=False, pady=(2, 0))
+
+    def set_translate_output(text: str) -> None:
+        translate_output.configure(state=tk.NORMAL)
+        translate_output.delete("1.0", tk.END)
+        translate_output.insert(tk.END, text)
+        translate_output.configure(state=tk.DISABLED)
+
+    set_translate_output(
+        "Collez ou saisissez une phrase en espagnol, puis cliquez sur « Traduire »."
+    )
+
     footer = ttk.Frame(root, padding=(12, 4))
     footer.pack(fill=tk.X, side=tk.BOTTOM)
     sid_short = f"{session_id[:8]}…"
@@ -144,6 +226,11 @@ def run() -> None:
 
     def update_send_state() -> None:
         btn_send.configure(state=tk.DISABLED if busy_chat["v"] else tk.NORMAL)
+
+    def update_translate_state() -> None:
+        btn_translate.configure(
+            state=tk.DISABLED if busy_translate["v"] else tk.NORMAL
+        )
 
     def on_send() -> None:
         if busy_chat["v"]:
@@ -195,6 +282,45 @@ def run() -> None:
 
         threading.Thread(target=work, daemon=True).start()
 
+    def on_translate() -> None:
+        if busy_translate["v"]:
+            return
+        phrase = translate_phrase.get("1.0", tk.END).strip()
+        busy_translate["v"] = True
+        update_translate_state()
+
+        def work() -> None:
+            try:
+                gloss = run_translate("", phrase)
+
+                def ok() -> None:
+                    set_translate_output(gloss)
+                    busy_translate["v"] = False
+                    update_translate_state()
+
+                root.after(0, ok)
+            except ValueError as e:
+                err_msg = str(e)
+
+                def err() -> None:
+                    set_translate_output(f"Erreur : {err_msg}")
+                    busy_translate["v"] = False
+                    update_translate_state()
+
+                root.after(0, err)
+            except Exception as e:
+                err_msg = str(e)
+
+                def err_u() -> None:
+                    set_translate_output(f"Erreur : {err_msg}")
+                    busy_translate["v"] = False
+                    update_translate_state()
+
+                root.after(0, err_u)
+
+        threading.Thread(target=work, daemon=True).start()
+
     btn_send.configure(command=on_send)
+    btn_translate.configure(command=on_translate)
 
     root.mainloop()
