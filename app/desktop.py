@@ -59,7 +59,7 @@ def run() -> None:
         raise SystemExit(1) from e
     root.title("Tuteur espagnol")
     root.minsize(720, 700)
-    root.geometry("900x700")
+    root.geometry("900x750")
 
     session_id = str(uuid4())
     busy_chat = {"v": False}
@@ -80,8 +80,9 @@ def run() -> None:
     main.pack(fill=tk.BOTH, expand=True)
     main.grid_columnconfigure(0, weight=2)
     main.grid_columnconfigure(1, weight=1)
-    main.grid_rowconfigure(0, weight=1)
-    main.grid_rowconfigure(1, weight=1)
+    # Keep more vertical space for chat so the send controls stay visible.
+    main.grid_rowconfigure(0, weight=3, minsize=360)
+    main.grid_rowconfigure(1, weight=2, minsize=220)
 
     chat_frame = ttk.Frame(main, padding=6)
     chat_frame.grid(row=0, column=0, sticky="nsew")
@@ -93,7 +94,7 @@ def run() -> None:
     ).pack(anchor=tk.W)
     chat_log = scrolledtext.ScrolledText(
         chat_frame,
-        height=16,
+        height=12,
         wrap=tk.WORD,
         font=_ui_font(10),
         state=tk.DISABLED,
