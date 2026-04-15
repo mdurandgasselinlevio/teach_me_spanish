@@ -76,36 +76,15 @@ def run() -> None:
         font=_ui_font(10),
     ).pack(anchor=tk.W)
 
-    paned = ttk.PanedWindow(root, orient=tk.HORIZONTAL)
-    paned.pack(fill=tk.BOTH, expand=True, padx=8, pady=(0, 8))
+    main = ttk.Frame(root, padding=(8, 0, 8, 8))
+    main.pack(fill=tk.BOTH, expand=True)
+    main.grid_columnconfigure(0, weight=2)
+    main.grid_columnconfigure(1, weight=1)
+    main.grid_rowconfigure(0, weight=1)
+    main.grid_rowconfigure(1, weight=1)
 
-    chat_frame = ttk.Frame(paned, padding=6)
-    paned.add(chat_frame, weight=2)
-
-    ttk.Label(
-        chat_frame,
-        text="Leçon du jour (lecture seule)",
-        font=_ui_font(11, bold=True),
-    ).pack(anchor=tk.W)
-    lesson_panel = scrolledtext.ScrolledText(
-        chat_frame,
-        height=8,
-        wrap=tk.WORD,
-        font=_ui_font(10),
-        foreground=_COLOR_LESSON_TEXT,
-        state=tk.DISABLED,
-    )
-    lesson_panel.pack(fill=tk.BOTH, expand=False, pady=(2, 8))
-
-    def set_lesson_panel(text: str) -> None:
-        lesson_panel.configure(state=tk.NORMAL)
-        lesson_panel.delete("1.0", tk.END)
-        lesson_panel.insert(tk.END, text)
-        lesson_panel.configure(state=tk.DISABLED)
-
-    set_lesson_panel(
-        "La leçon s’affichera ici après votre premier message au professeur."
-    )
+    chat_frame = ttk.Frame(main, padding=6)
+    chat_frame.grid(row=0, column=0, sticky="nsew")
 
     ttk.Label(
         chat_frame,
@@ -146,8 +125,8 @@ def run() -> None:
     btn_send = ttk.Button(input_frame, text="Envoyer")
     btn_send.pack(anchor=tk.E, pady=(0, 4))
 
-    translate_frame = ttk.Frame(paned, padding=6)
-    paned.add(translate_frame, weight=1)
+    translate_frame = ttk.Frame(main, padding=6)
+    translate_frame.grid(row=1, column=0, sticky="nsew")
 
     ttk.Label(
         translate_frame,
@@ -217,6 +196,33 @@ def run() -> None:
 
     set_translate_output(
         "Collez ou saisissez une phrase en espagnol, puis cliquez sur « Traduire »."
+    )
+
+    lesson_frame = ttk.Frame(main, padding=6)
+    lesson_frame.grid(row=0, column=1, rowspan=2, sticky="nsew")
+    ttk.Label(
+        lesson_frame,
+        text="Leçon du jour (récapitulatif)",
+        font=_ui_font(11, bold=True),
+    ).pack(anchor=tk.W)
+    lesson_panel = scrolledtext.ScrolledText(
+        lesson_frame,
+        height=24,
+        wrap=tk.WORD,
+        font=_ui_font(10),
+        foreground=_COLOR_LESSON_TEXT,
+        state=tk.DISABLED,
+    )
+    lesson_panel.pack(fill=tk.BOTH, expand=True, pady=(4, 0))
+
+    def set_lesson_panel(text: str) -> None:
+        lesson_panel.configure(state=tk.NORMAL)
+        lesson_panel.delete("1.0", tk.END)
+        lesson_panel.insert(tk.END, text)
+        lesson_panel.configure(state=tk.DISABLED)
+
+    set_lesson_panel(
+        "Le récapitulatif de la leçon s’affichera ici après votre premier message au professeur."
     )
 
     footer = ttk.Frame(root, padding=(12, 4))
