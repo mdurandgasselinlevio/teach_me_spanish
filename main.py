@@ -1,32 +1,12 @@
-"""Point d'entrée : interface graphique (défaut) ou chat en terminal."""
+"""Point d'entrée : dialogue tuteur dans le terminal."""
 
 from __future__ import annotations
 
-import argparse
-
-from app.cli_chat import run as run_cli_chat
-from app.desktop import run as run_gui
+from app.cli_chat import run
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(
-        description="Tuteur espagnol — bureau Tkinter ou dialogue en terminal."
-    )
-    parser.add_argument(
-        "mode",
-        nargs="?",
-        choices=("gui", "chat"),
-        default="gui",
-        help=(
-            "gui (défaut) : fenêtre graphique · chat : conversation professeur "
-            "dans le terminal"
-        ),
-    )
-    args = parser.parse_args()
-    if args.mode == "gui":
-        run_gui()
-    else:
-        run_cli_chat()
+    run()
 
 
 if __name__ == "__main__":

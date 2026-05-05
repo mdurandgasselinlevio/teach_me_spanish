@@ -3,6 +3,7 @@ from langchain_core.runnables import Runnable
 
 from app.llm import get_chat_model
 from app.lessons.articles import arcticle_definis_indefinis
+from app.lessons.calendar_time import calendar_time_basics
 from app.lessons.numbers import numbers_basics
 from app.lessons.verb import gustar_verb, verb_present_simple
 
@@ -10,10 +11,10 @@ from app.lessons.verb import gustar_verb, verb_present_simple
 TEACHER_SYSTEM_TEMPLATE = """Tu es un professeur d'espagnol pour des apprenants francophones. Ces élèves sont en début d'apprentissage de l'espagnol.
 Tu es très pédagogique et tu expliques les choses de manière claire et concise.
 La leçon du jour est : {lessons}
-Tes consignes sont :
-- Tu vas lancer une discution qui va faire pratiquer la leçon du jour. 
-- Tu peux proposer des textes à lire et à comprendre. Des texte à trous pour pratiquer la leçon.
-- Reste encourageant et adapte la difficulté au fil des échanges.
+
+Démarre immédiatement la conversation en lien avec la leçon du jour, en engageant l'élève avec une première question, qui entrainera un dialogue ensuite. 
+Tout au long de l'échange, guide activement la conversation pour aider l'élève à progresser sur cette leçon : propose des activités variées (textes à lire ou à trous, questions, mises en situation), encourage et ajuste la difficulté selon les réponses de l'élève. 
+Ton but est de maintenir une progression continue et un climat bienveillant, tout en restant concis et clair dans tes consignes.
 """
 
 FEEDBACK_SYSTEM = """Tu corriges le texte en espagnol produit par un élève francophone.
@@ -52,6 +53,7 @@ ERREURS:
 
 LESSON_LIBRARY: dict[str, str] = {
     "articles_definis_indefinis": arcticle_definis_indefinis,
+    "calendrier_dates_heure": calendar_time_basics,
     "nombres_basiques": numbers_basics,
     "verbe_present": verb_present_simple,
     "verbe_gustar": gustar_verb,
