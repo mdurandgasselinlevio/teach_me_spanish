@@ -4,6 +4,7 @@ from langchain_core.runnables import Runnable
 from app.llm import get_chat_model
 from app.lessons.articles import arcticle_definis_indefinis
 from app.lessons.calendar_time import calendar_time_basics
+from app.lessons.irregular_verbs import irregular_verbs_basics
 from app.lessons.numbers import numbers_basics
 from app.lessons.overall import numbers_basics as overall_basics
 from app.lessons.object_pronouns import object_pronouns_basics
@@ -57,6 +58,7 @@ ERREURS:
 LESSON_LIBRARY: dict[str, str] = {
     "articles_definis_indefinis": arcticle_definis_indefinis,
     "calendrier_dates_heure": calendar_time_basics,
+    "verbes_irreguliers_present": irregular_verbs_basics,
     "nombres_basiques": numbers_basics,
     "overall_basics": overall_basics,
     "pronoms_objets": object_pronouns_basics,
