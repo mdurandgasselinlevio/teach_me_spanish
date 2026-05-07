@@ -13,6 +13,7 @@ from app.chains import (
     get_hints_chain,
     get_session_log_chain,
     get_teacher_chain,
+    get_teacher_welcome_chain,
     get_translate_chain,
 )
 from app.conversation_io import load_conversation, save_conversation
@@ -36,6 +37,21 @@ def lesson_display_after_failed_first_turn(session_id: str) -> str | None:
     if store.get_history(session_id):
         return None
     return session_lesson_display_text(session_id)
+
+
+def start_session_welcome(session_id: str) -> str:
+    """Initialise la session (choix de leçon si besoin) et renvoie un message d’accueil (LLM, très court)."""
+    store.ensure_session(session_id)
+    lesson_key = store.get_session_lesson(session_id)
+    if lesson_key is None:
+        lesson_key = random.choice(list(LESSON_LIBRARY.keys()))
+        store.set_session_lesson(session_id, lesson_key)
+    chain = get_teacher_welcome_chain([lesson_key])
+    result = chain.invoke({"input": "Démarre la session."})
+    welcome = message_content(result).strip()
+    if welcome:
+        store.append_professor_message(session_id, welcome)
+    return welcome or "Bonjour ! Prêt(e) à commencer ?"
 
 
 def message_content(msg) -> str:

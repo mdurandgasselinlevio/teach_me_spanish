@@ -17,7 +17,9 @@ from app.tutor_service import (
     message_content,
     run_hints,
     run_translate,
+    session_lesson_display_text,
     save_session_conversation,
+    start_session_welcome,
 )
 
 
@@ -62,6 +64,10 @@ def run() -> None:
         "Indices : /hints <consigne ou question> (ou /hint …) — sans texte, utilise le dernier message du professeur.\n"
         "Traduction mot à mot : /trad <phrase en espagnol> (obligatoire, uniquement ce texte est analysé).\n"
     )
+    # Le professeur démarre la session (accueil court + annonce de la leçon à venir).
+    print(f"{prof}Professeur> {start_session_welcome(session_id)}{reset}\n")
+
+    lesson_shown = False
     while True:
         try:
             sys.stdout.write(f"{user}Vous> {reset}")
@@ -174,6 +180,12 @@ def run() -> None:
                 print(f"{lesson_style}{fallback}{reset}\n")
             print(f"Erreur : {e}\n")
             continue
-        if lesson_intro:
-            print(f"{lesson_style}{lesson_intro}{reset}\n")
+
+        # N'affiche pas la leçon avant la réponse de l'élève (premier message).
+        if not lesson_shown:
+            lesson_text = session_lesson_display_text(session_id)
+            if lesson_text:
+                print(f"{lesson_style}{lesson_text}{reset}\n")
+                lesson_shown = True
+
         print(f"{prof}Professeur> {reply}{reset}\n")

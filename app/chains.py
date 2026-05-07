@@ -21,6 +21,17 @@ Tout au long de l'échange, guide activement la conversation pour aider l'élèv
 Ton but est de maintenir une progression continue et un climat bienveillant, tout en restant concis et clair dans tes consignes.
 """
 
+TEACHER_WELCOME_SYSTEM_TEMPLATE = """Tu es un professeur d'espagnol pour des apprenants francophones débutants.
+La leçon du jour (à venir) est : {lessons}
+
+Écris UNIQUEMENT un tout premier message de bienvenue qui démarre la session.
+Contraintes STRICTES :
+- 1 phrase + 1 question maximum (donc 1 ou 2 phrases au total)
+- très court (≤ 20 mots)
+- en français
+- ne dévoile pas le contenu détaillé de la leçon, annonce juste le thème.
+"""
+
 FEEDBACK_SYSTEM = """Tu corriges le texte en espagnol produit par un élève francophone.
 - Réponds entièrement en français.
 - Signale les erreurs avec des corrections concrètes; dis aussi ce qui est bien fait.
@@ -91,6 +102,20 @@ def _build_teacher_prompt(lesson_keys: list[str] | None = None) -> ChatPromptTem
         ]
     )
 
+
+def _build_teacher_welcome_prompt(
+    lesson_keys: list[str] | None = None,
+) -> ChatPromptTemplate:
+    welcome_system = TEACHER_WELCOME_SYSTEM_TEMPLATE.format(
+        lessons=_build_lessons_block(lesson_keys)
+    )
+    return ChatPromptTemplate.from_messages(
+        [
+            ("system", welcome_system),
+            ("human", "{input}"),
+        ]
+    )
+
 _feedback_prompt = ChatPromptTemplate.from_messages(
     [
         ("system", FEEDBACK_SYSTEM),
@@ -139,6 +164,11 @@ _session_log_prompt = ChatPromptTemplate.from_messages(
 def get_teacher_chain(lesson_keys: list[str] | None = None) -> Runnable:
     """Get the teacher chain. create a chain that you can .invoke()."""
     return _build_teacher_prompt(lesson_keys) | get_chat_model()
+
+
+def get_teacher_welcome_chain(lesson_keys: list[str] | None = None) -> Runnable:
+    """LLM chain that generates the session's first welcome message."""
+    return _build_teacher_welcome_prompt(lesson_keys) | get_chat_model()
 
 
 def get_feedback_chain() -> Runnable:
