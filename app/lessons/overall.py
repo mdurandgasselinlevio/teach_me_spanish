@@ -4,8 +4,8 @@ défini       masculin  féminin
 singulier      el       la
 pluriel        los      las
 indéfini
-singulier      un        une
-pluriel        unos      unes
+singulier      un        una
+pluriel        unos      unas
 
 Adjectifs démonstratifs:
 défini       masculin  féminin 
@@ -67,7 +67,7 @@ el profesor (le professeur)  la profesora (la professeure)
 el francés (le français)  la francesa (la française)
 el aleman (l'allemand)  la alemana (la allemande)
 el actor (l'acteur)  la actriz (la actrice)
-el emperador (l'empereur)  la emperatriz (la empereure)
+el emperador (l'empereur)  la emperatriz (l'imperatrice)
 el héroe (le héros)  la heroina (la héroine)
 el hombre (l'homme)  la mujer (la femme)
 el marido (le mari)  la esposa (la femme)
