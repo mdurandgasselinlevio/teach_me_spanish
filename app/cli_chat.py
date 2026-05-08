@@ -38,10 +38,11 @@ def _init_styles() -> None:
 
 def _get_console() -> Console:
     # Rich gère le rendu Markdown et les largeurs; on respecte NO_COLOR et les sorties non-TTY.
+    # Ne pas activer soft_wrap : avec soft_wrap, print() force no_wrap sur le rendu, le Markdown
+    # dans les Panel ne se replie plus et split_and_crop_lines tronque le texte à la largeur.
     no_color = (not sys.stdout.isatty()) or bool(os.environ.get("NO_COLOR"))
     return Console(
         no_color=no_color,
-        soft_wrap=True,
         highlight=False,
     )
 
