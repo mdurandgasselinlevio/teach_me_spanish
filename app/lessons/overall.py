@@ -1,77 +1,82 @@
-numbers_basics = """Leçon : Tout ce qui ne rentre pas dans d'autres leçons : 
-1) article défini et indéfini:
-défini       masculin  féminin 
-singulier      el       la
-pluriel        los      las
-indéfini
-singulier      un        una
-pluriel        unos      unas
+numbers_basics = """# Synthèse — articles, démonstratifs, genre
 
-Adjectifs démonstratifs:
-défini       masculin  féminin 
-singulier      este     esta     ce, cette
-pluriel        estos    estas    ces, ces (dames)
-Variation du sens selon le contexte:
-ese   esa  (Pas particulièrement proche ou concerné par le locuteur)
-esos  esas
+## 1) Articles définis et indéfinis
 
-aquel   aquella  (ce, cette)
-aquellos aquellas  (ces, ces)   
-exemple : 
-- Estos panatlones son cortos y esta camisa es larga. 
- (Ces pantalons sont courts et cette chemise est longue.)
-- Tengo que hablar con esa muchacha y esos muchachos.
- (Je dois parler avec cette fille et ces garçons.)
-- Aquellos paises son grandes y aquellas cuidades son pequeñas.
- (Ces pays sont grands et ces villes sont petites.)
+### Défini
 
-2) Genre: 
-Piege:
-el clima. (le climat)
-el drama. (le drame)
-el idioma. (le langage)
-el poema. (le poème)
-el problema. (le problème)
-el programa. (le programme)
-el sistema. (le système)
-el telegrama. (le telegramme)
-el tema. (le sujet)
-el planeta. (la planète)
-la mano. (la main)
-la radio. (la radio)
+| | masculin | féminin |
+|--|----------|---------|
+| **singulier** | *el* | *la* |
+| **pluriel** | *los* | *las* |
 
-Nom avec le mot pour chacun des genres:
-el/la artista. (l'artiste)
-el/la dentista. (la dentiste)
-el/la periodista. (la journaliste)
-el/la telefonista. (la telephoniste)
-el/la modelo. (la modelle)
-el/la joven. (le jeune)
-el/la estudiante. (l'étudiante)
+### Indéfini
 
-Pour les deux genres:
-la persona. (la personne)
-la victima. (la victime)
+| | masculin | féminin |
+|--|----------|---------|
+| **singulier** | *un* | *una* |
+| **pluriel** | *unos* | *unas* |
 
-Nom avec changement de sens avec le genre:
-Masculin                  Féminin:
-el capital (le capital)  la capital (la capitale)
-el cura (le curé)         la cura (la cure)
-el frente (l'avant)        la frente (le front: la tete)
-el guia (le guide)         la guia (la guide, le livre guide)
-el Papa (le Pape)         la Papa (la patate)
-el policia (le policier)  la policia (la police, la policière)
+## Adjectifs démonstratifs
 
-Nom qui change avec le genre:
-el profesor (le professeur)  la profesora (la professeure)
-el francés (le français)  la francesa (la française)
-el aleman (l'allemand)  la alemana (la allemande)
-el actor (l'acteur)  la actriz (la actrice)
-el emperador (l'empereur)  la emperatriz (l'imperatrice)
-el héroe (le héros)  la heroina (la héroine)
-el hombre (l'homme)  la mujer (la femme)
-el marido (le mari)  la esposa (la femme)
-el principe (le prince)  la princesa (la princesse)
-el rey (le roi)  la reina (la reine)
-el yerno (le beau-fils)  la nuera (la belle-fille)
+| | masculin | féminin | idée (français) |
+|--|----------|---------|-----------------|
+| **singulier** | *este* | *esta* | ce, cette (proche) |
+| **pluriel** | *estos* | *estas* | ces |
+
+### Selon la distance / le focus
+
+- *ese* / *esa* / *esos* / *esas* — pas particulièrement proche du locuteur
+- *aquel* / *aquella* / *aquellos* / *aquellas* — plus « lointain » dans le discours
+
+### Exemples
+
+- *Estos pantalones son cortos y esta camisa es larga.*  
+  *(Ces pantalons sont courts et cette chemise est longue.)*
+- *Tengo que hablar con esa muchacha y esos muchachos.*  
+  *(Je dois parler avec cette fille et ces garçons.)*
+- *Aquellos países son grandes y aquellas ciudades son pequeñas.*  
+  *(Ces pays sont grands et ces villes sont petites.)*
+
+## 2) Genre — pièges et listes utiles
+
+### Féminin attendu, masculin en espagnol
+
+- *el clima* (le climat) · *el drama* · *el idioma* · *el poema* · *el problema* · *el programa* · *el sistema* · *el telegrama* · *el tema* · *el planeta* (sens « astre » ; *la Tierra*)
+
+### Féminin fixe
+
+- *la mano* · *la radio*
+
+### Un mot pour les deux genres (même forme)
+
+- *el/la artista* · *el/la dentista* · *el/la periodista* · *el/la telefonista* · *el/la modelo* · *el/la joven* · *el/la estudiante*
+
+### Féminin « générique »
+
+- *la persona* · *la víctima*
+
+### Sens différent selon le genre
+
+| Masculin | Féminin |
+|----------|---------|
+| *el capital* (le capital) | *la capital* (la capitale) |
+| *el cura* (le curé) | *la cura* (la cure) |
+| *el frente* (l’avant) | *la frente* (le front du visage) |
+| *el guía* (le guide) | *la guía* (la guide, le guide papier) |
+| *el Papa* (le pape) | *la papa* (la patate) |
+| *el policía* (le policier) | *la policía* (la police ; aussi la policière selon contexte) |
+
+### Paires masculin / féminin courantes
+
+- *el profesor* / *la profesora*
+- *el francés* / *la francesa*
+- *el alemán* / *la alemana*
+- *el actor* / *la actriz*
+- *el emperador* / *la emperatriz*
+- *el héroe* / *la heroína*
+- *el hombre* / *la mujer*
+- *el marido* / *la esposa*
+- *el príncipe* / *la princesa*
+- *el rey* / *la reina*
+- *el yerno* / *la nuera*
 """

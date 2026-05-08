@@ -1,90 +1,106 @@
-verb_present_simple = """Leçon : Le présent de l’indicatif (Presente de indicativo)
-Objectif:
+verb_present_simple = """# Le présent de l’indicatif (*Presente de indicativo*)
+
+## Objectif
 
 Apprendre à conjuguer les verbes réguliers au présent pour parler d’actions habituelles ou actuelles.
 
-Règle:
+## Règle
 
-Les verbes en espagnol se terminent en -ar, -er, ou -ir.
+Les verbes en espagnol se terminent en **-ar**, **-er** ou **-ir**.
 
-Exemples :
+### Exemples d'infinitifs
 
-Hablar (parler)
-Comer (manger)
-Vivir (vivre)
-Conjugaison des verbes:
+- *Hablar* (parler)
+- *Comer* (manger)
+- *Vivir* (vivre)
 
-Hablar (parler)
+## Conjugaison
 
+### *Hablar* (parler)
+
+```
 yo hablo
 tú hablas
 él/ella habla
 nosotros hablamos
 vosotros habláis
 ellos hablan
+```
 
-Comer (manger)
+### *Comer* (manger)
 
+```
 yo como
 tú comes
 él come
 nosotros comemos
 vosotros coméis
 ellos comen
+```
 
-Vivir (vivre)
+### *Vivir* (vivre)
 
+```
 yo vivo
 tú vives
 él vive
 nosotros vivimos
 vosotros vivís
 ellos viven
+```
 
-Exemples de phrases:
-Yo hablo español. (Je parle espagnol)
-Ellos comen juntos. (Ils mangent ensemble)
-Vocabulaire associé : les activités quotidiennes
-trabajar = travailler
-estudiar = étudier
-comer = manger
-beber = boire
-vivir = vivre
-hablar = parler
-escuchar = écouter
-leer = lire """
+## Phrases modèles
+
+- *Yo hablo español.* (Je parle espagnol.)
+- *Ellos comen juntos.* (Ils mangent ensemble.)
+
+## Vocabulaire — activités quotidiennes
+
+- *trabajar* = travailler
+- *estudiar* = étudier
+- *comer* = manger
+- *beber* = boire
+- *vivir* = vivre
+- *hablar* = parler
+- *escuchar* = écouter
+- *leer* = lire
+"""
 
 
-gustar_verb = """Leçon : Le verbe “gustar”
-Objectif:
+gustar_verb = """# Le verbe *gustar*
+
+## Objectif
 
 Exprimer ses goûts et préférences.
 
-Règle:
+## Règle
 
-Le verbe gustar fonctionne différemment du français. On dit littéralement :
-“quelque chose plaît à quelqu’un”
+Le verbe *gustar* ne se construit pas comme en français : on exprime souvent « *quelque chose plaît à quelqu’un* ».
 
-Structure:
-Me gusta = j’aime
-Te gusta = tu aimes
-Le gusta = il/elle aime
-Nos gusta = nous aimons
-Les gusta = ils/elles aiment
+### Structure (singulier / pluriel du « quelque chose »)
 
-On utilise gusta (singulier) ou gustan (pluriel)
+- *Me gusta* = j’aime (+ nom singulier ou infinitif)
+- *Te gusta* = tu aimes
+- *Le gusta* = il/elle aime
+- *Nos gusta* = nous aimons
+- *Les gusta* = ils/elles aiment
 
-Exemples:
-Me gusta el chocolate. (J’aime le chocolat)
-Me gustan los libros. (J’aime les livres)
-Le gusta la música. (Il/elle aime la musique)
+Utiliser **gusta** (singulier) ou **gustan** (pluriel) selon ce qui plaît.
 
-Vocabulaire associé : loisirs et goûts
-música = musique
-cine = cinéma
-deportes = sports
-libros = livres
-chocolate = chocolat
-viajar = voyager
-bailar = danser
-cantar = chanter"""
+### Exemples
+
+- *Me gusta el chocolate.* (J’aime le chocolat.)
+- *Me gustan los libros.* (J’aime les livres.)
+- *Le gusta la música.* (Il/elle aime la musique.)
+
+## Vocabulaire — loisirs et goûts
+
+- *música* = musique
+- *cine* = cinéma
+- *deportes* = sports
+- *libros* = livres
+- *chocolate* = chocolat
+- *viajar* = voyager
+- *bailar* = danser
+- *cantar* = chanter
+"""

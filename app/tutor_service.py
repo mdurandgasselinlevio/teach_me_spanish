@@ -21,7 +21,9 @@ from app.session_store import store
 
 
 def _format_lesson_display(lesson_key: str) -> str:
-    return f"Leçon du jour ({lesson_key})\n\n{LESSON_LIBRARY[lesson_key]}"
+    """Assemble l’en-tête d’affichage (Markdown) et le corps rédigé dans les fiches."""
+    body = LESSON_LIBRARY[lesson_key].strip()
+    return f"*Leçon du jour* · `{lesson_key}`\n\n---\n\n{body}"
 
 
 def session_lesson_display_text(session_id: str) -> str | None:

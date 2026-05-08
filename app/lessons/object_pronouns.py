@@ -1,101 +1,112 @@
-object_pronouns_basics = """Leçon : Pronoms compléments (COD / COI) + usage de a
-Objectif :
+object_pronouns_basics = """# Pronoms compléments (COD / COI) + usage de *a*
 
-Savoir remplacer un complément d'objet direct (COD) ou indirect (COI) par un pronom en espagnol, et savoir quand utiliser la préposition a.
+## Objectif
 
-1) COD : pronoms d'objet direct (qui ? quoi ?)
-Ils remplacent directement la chose / personne “recevant” l’action, sans préposition.
+Savoir remplacer un complément d’objet direct (COD) ou indirect (COI) par un pronom en espagnol, et savoir quand utiliser la préposition *a*.
 
-Singulier :
-- me = me / m'
-- te = te / t'
-- lo = le (masc) / ça (masc)
-- la = la (fém) / ça (fém)
+## 1) COD — pronoms d’objet direct (*qui ? quoi ?*)
 
-Pluriel :
-- nos = nous
-- os = vous (Espagne)
-- los = les (masc/pluriel mixte)
-- las = les (fém)
+Ils remplacent directement la chose / personne « recevant » l’action, sans préposition.
 
-Exemples :
-- Veo la casa. -> La veo. (Je vois la maison.)
-- Miro el programa. Lo miro.
-- Miro los programas. Los miro.
-- Los periódicos ? Yo los leo cada dia. (Les journaux ? Je les lis chaque jour.)
-- Cuido al niño. -> Lo cuido. (Je prends soin de l’enfant.)
+### Singulier
 
-2) COI : pronoms d'objet indirect (à qui ?)
-Ils remplacent le complément introduit le plus souvent par a (donner à quelqu’un, parler à quelqu’un...).
+- *me* = me / m’
+- *te* = te / t’
+- *lo* = le (masc.) / ça (masc.)
+- *la* = la (fém.) / ça (fém.)
 
-- me = à moi
-- te = à toi
-- le = à lui / à elle / à vous (formel)
-- nos = à nous
-- os = à vous (Espagne)
-- les = à eux / à elles / à vous (formel pluriel)
+### Pluriel
 
-Exemples :
-- Doy un libro a Maria. -> Le doy un libro. (Je lui donne un livre.)
-- Escribo a mis padres. -> Les escribo. (Je leur écris.)
+- *nos* = nous
+- *os* = vous (Espagne)
+- *los* = les (masc. / pluriel mixte)
+- *las* = les (fém.)
 
-3) Placement des pronoms objets (COD et COI)
+### Exemples
 
-A) Devant le verbe conjugué
-- Lo veo. / Le hablo. / Te lo doy.
+- *Veo la casa.* → *La veo.* (Je vois la maison.)
+- *Miro el programa.* → *Lo miro.*
+- *Miro los programas.* → *Los miro.*
+- *¿Los periódicos? Yo los leo cada día.* (Les journaux ? Je les lis chaque jour.)
+- *Cuido al niño.* → *Lo cuido.* (Je prends soin de l’enfant.)
+- *Vemos a vosotros.* → *Os vemos.* (Nous vous voyons. — vous [Espagne])
+- *Juan y yo nos miramos.* (Juan et moi, nous nous regardons.)
 
-B) Avec infinitif : avant OU collé à la fin
-- Lo voy a ver. / Voy a verlo.
-- Te quiero dar el libro. / Quiero darte el libro.
 
-C) Avec gérondif : avant OU collé à la fin
-- Lo estoy viendo. / Estoy viéndolo.
 
-4) Ordre quand il y a 2 pronoms (COI + COD)
-Ordre : (me/te/le/nos/os/les) + (lo/la/los/las)
-- Te lo doy. (Je te le donne.)
-- Se lo doy. (Je le lui donne.)
 
-Règle importante : le / les -> se devant lo/la/los/las
-- Le doy el libro a Juan. -> Se lo doy.
-- Les doy las llaves a ellos. -> Se las doy.
+## 2) COI — pronoms d’objet indirect (*à qui ?*)
 
-5) Partie sur « a » : trois usages très fréquents
+Ils remplacent le complément introduit le plus souvent par *a* (donner à quelqu’un, parler à quelqu’un…).
 
-A) a + personne = objet indirect
-Avec des verbes comme dar, decir, enviar, escribir, explicar...
-- Le doy el coche a Julien. -> Le doy el coche. (Je le lui donne.)
+- *me* = à moi
+- *te* = à toi
+- *le* = à lui / à elle / à vous (formel)
+- *nos* = à nous
+- *os* = à vous (Espagne)
+- *les* = à eux / à elles / à vous (formel pluriel)
 
-B) « a » + pronom tonique pour insister / clarifier
-On peut doubler le pronom avec “a mí/ti/él/ella/nosotros/ustedes...”
-- A mí me gusta el café. (Moi, j’aime le café.)
-- A Julien le doy el coche. / Le doy el coche a Julien. (Je donne la voiture à Julien.)
+### Exemples
 
-C) « a » personnel (COD animé)
-On met souvent « a » devant un COD qui est une personne (ou animal/personnifié).
-- Veo a Julien. (Je vois Julien.)
-- Busco a mi perro. (Je cherche mon chien.)
-Mais :
-- Veo la casa. (pas de a)
+- *Doy un libro a María.* → *Le doy un libro.* (Je lui donne un livre.)
+- *Escribo a mis padres.* → *Les escribo.* (Je leur écris.)
 
-6) Liste de verbes nécessitant « a » (COD généralement animé)
-Autres verbes nécessitant « a » :
-buscar, escuchar, esperar, llamar, mirar
-(exemple : Esperamos a nuestros amigos.)
+## 3) Placement des pronoms (COD et COI)
 
-Autres verbes utilisant « a » :
-acompañar        obedecer
-aconsejar        ofrecer
-contar           pedir
-contestar        preguntar
-dar              presentar
-decir            prestar
-enviar           prohibir
-escribir         prometer
-explicar         regalar
-llamar           telefonear
+### A) Devant le verbe conjugué
 
-Exemples sur l’usage de « a » :
-- No conozco a ellas. (Je ne les connais pas elles.)
-- Busco a mi perro. (Je cherche mon chien.)
+- *Lo veo.* · *Le hablo.* · *Te lo doy.*
+
+### B) Avec infinitif : avant **ou** collé à la fin
+
+- *Lo voy a ver.* / *Voy a verlo.*
+- *Te quiero dar el libro.* / *Quiero darte el libro.*
+
+### C) Avec gérondif : avant **ou** collé à la fin
+
+- *Lo estoy viendo.* / *Estoy viéndolo.*
+
+## 4) Ordre avec deux pronoms (COI + COD)
+
+Ordre : (*me/te/le/nos/os/les*) + (*lo/la/los/las*)
+
+- *Te lo doy.* (Je te le donne.)
+- *Se lo doy.* (Je le lui donne.)
+
+**Règle** : *le* / *les* → *se* devant *lo/la/los/las*
+
+- *Le doy el libro a Juan.* → *Se lo doy.*
+- *Les doy las llaves a ellos.* → *Se las doy.*
+
+## 5) Trois usages fréquents de *a*
+
+### A) *a* + personne = objet indirect
+
+Avec *dar*, *decir*, *enviar*, *escribir*, *explicar*…
+
+- *Le doy el coche a Julien.* → reformulation avec pronoms selon le contexte.
+
+### B) *a* + pronom tonique (insistance / clarification)
+
+- *A mí me gusta el café.* (Moi, j’aime le café.)
+- *A Julien le doy el coche.* / *Le doy el coche a Julien.*
+
+### C) *a* personnel (COD animé)
+
+Souvent *a* devant un COD personne (ou animal personnifié).
+
+- *Veo a Julien.* (Je vois Julien.)
+- *Busco a mi perro.* (Je cherche mon chien.)  
+  Mais : *Veo la casa.* (pas de *a*)
+
+## 6) Verbes liés à *a* (rappel)
+
+**COD souvent animé** : *buscar*, *escuchar*, *esperar*, *llamar*, *mirar* — ex. *Esperamos a nuestros amigos.*
+
+Autres verbes avec *a* (liste utile) : *acompañar*, *aconsejar*, *contar*, *contestar*, *dar*, *decir*, *enviar*, *escribir*, *explicar*, *obedecer*, *ofrecer*, *pedir*, *preguntar*, *presentar*, *prestar*, *prohibir*, *prometer*, *regalar*, *telefonear*…
+
+### Exemples
+
+- *No conozco a ellas.* (Je ne les connais pas — elles.)
+- *Busco a mi perro.* (Je cherche mon chien.)
 """
